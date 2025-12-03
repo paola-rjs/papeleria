@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Control de Papelería</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 20px;
+      background: #E8F0FE;
+      color: #1A2935;
+    }
+
+    h1, h2, h3, h4 {
+      color: #0A3D62;
+    }
+
+    input, button, select {
+      margin: 5px 10px 10px 0;
+      padding: 10px;
+      border: 1.5px solid #B0C4DE;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #4A90E2;
+      box-shadow: 0 0 8px rgba(74,144,226,0.5);
+    }
+
+    button {
+      background-color: #4A90E2;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 4px 6px rgba(74,144,226,0.4);
+      border-radius: 6px;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #357ABD;
+      box-shadow: 0 6px 8px rgba(53,122,189,0.6);
+    }
+
+    .section {
+      margin-top: 20px;
+      border: 2px solid #A9CCE3;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: #F4F7FC;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+    }
+
+    #sugerencias div {
+      padding: 8px;
+      cursor: pointer;
+      border-bottom: 1px solid #dce6f0;
+      background-color: #FFFFFF;
+      transition: background-color 0.2s ease;
+    }
+
+    #sugerencias div:hover {
+      background: #D6E4FF;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      box-shadow: 0 2px 8px rgba(74,144,226,0.1);
+    }
+
+    th, td {
+      border: 1px solid #B0C4DE;
+      padding: 12px;
+      text-align: left;
+      background-color: #F9FBFF;
+      color: #34495E;
+      font-weight: 500;
+    }
+
+    th {
+      background-color: #D6E4FF;
+      color: #0A3D62;
+    }
+
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    #loginError {
+      font-weight: 600;
+      color: #D93025; /* rojo para error */
+    }
+
+    #userWelcome {
+      color: #357ABD;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Control de Papelería</h1>
+<div style="position: absolute; top: 20px; right: 30px; font-weight: bold; color: #0A3D62; background: #D6E4FF; padding: 10px 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+  Total vendido hoy: $<span id="totalVendido">0.00</span>
+</div>
+
+  <!-- Login -->
+  <div id="loginSection">
+    <h2>Inicio de Sesión</h2>
+    <input type="text" id="username" placeholder="Usuario" />
+    <br />
+    <input type="password" id="password" placeholder="Contraseña" />
+    <br />
+    <button onclick="login()">Ingresar</button>
+    <p id="loginError"></p>
+  </div>
+
+  <!-- Panel principal -->
+  <div id="mainPanel" class="hidden">
+    <h2>Bienvenido, <span id="userWelcome"></span></h2>
+    <button onclick="showSection('ventas')">🛒 Ventas</button>
+    <button onclick="showSection('almacen')">📦 Almacén</button>
+    <button onclick="logout()">Cerrar sesión</button>
+
+    <!-- Sección de ventas -->
+    <div id="ventas" class="section hidden">
+      <h3>Venta de Productos</h3>
+      <input
+        type="text"
+        id="producto"
+        placeholder="Nombre del producto"
+        oninput="sugerirProductos(this.value)"
+      />
+      <div
+        id="sugerencias"
+        style="background: #f0f0f0; border: 1px solid #ccc; max-height: 120px; overflow-y: auto;"
+      ></div>
+      <input type="number" id="precio" placeholder="Precio" readonly />
+      <button onclick="agregarProducto()">Agregar producto</button>
+<button onclick="registrarVenta()">Cobrar</button>
+
+      <h4>Historial de ventas:</h4>
+      <ul id="ventasList"></ul>
+    </div>
+
+    <!-- Sección de almacén -->
+    <div id="almacen" class="section hidden">
+      <h3>Gestión de Almacén</h3>
+
+      <h4>Registrar ingreso:</h4>
+      <input type="text" id="ingresoProducto" placeholder="Producto" />
+      <input type="number" id="cantidadIngreso" placeholder="Cantidad" />
+      <input type="number" id="nuevoPrecio" placeholder="Precio (si es nuevo)" />
+      <button onclick="registrarIngreso()">Registrar Ingreso</button>
+
+      <h4>Registrar egreso (proveedor):</h4>
+      <input type="text" id="egresoMotivo" placeholder="Motivo" />
+      <input type="number" id="cantidadEgreso" placeholder="Cantidad de dinero" />
+      <button onclick="registrarEgreso()">Registrar Egreso</button>
+
+      <h4>Historial de almacén:</h4>
+      <ul id="almacenList"></ul>
+
+      <h3>📦 Inventario</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody id="inventarioTabla"></tbody>
+      </table>
+    </div>
+  </div>
+<script>
+  const usuarios = [
+    { usuario: "trabajador1", password: "1234" },
+    { usuario: "admin", password: "admin" },
+  ];
+
+  let historialVentas = [];
+  let historialAlmacen = [];
+  let carrito = []; // productos agregados antes de cobrar
+
+  let productos = [
+    { nombre: "Lápiz", precio: 5, stock: 100 },
+    { nombre: "Pluma", precio: 7, stock: 100 },
+    { nombre: "Cuaderno", precio: 25, stock: 50 },
+    { nombre: "Borrador", precio: 4, stock: 70 },
+    { nombre: "Tijeras", precio: 15, stock: 20 },
+    { nombre: "Marcador", precio: 6, stock: 40 },
+    { nombre: "Pegamento", precio: 10, stock: 30 },
+    { nombre: "Regla", precio: 8, stock: 25 },
+    { nombre: "Cartulina", precio: 3, stock: 100 },
+    { nombre: "Folder", precio: 5, stock: 60 },
+    { nombre: "Grapadora", precio: 35, stock: 15 },
+    { nombre: "Clips", precio: 2, stock: 200 },
+    { nombre: "Calculadora", precio: 120, stock: 10 },
+    { nombre: "Engrapadora", precio: 40, stock: 10 },
+    { nombre: "Libreta", precio: 20, stock: 50 },
+    { nombre: "Resaltador", precio: 6, stock: 30 },
+    { nombre: "Toner", precio: 300, stock: 5 },
+    { nombre: "Papel bond", precio: 50, stock: 40 },
+    { nombre: "Carpeta", precio: 10, stock: 60 },
+    { nombre: "Corrector", precio: 5, stock: 40 },
+  ];
+
+  function login() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+    const encontrado = usuarios.find(
+      (u) => u.usuario === user && u.password === pass
+    );
+
+    if (encontrado) {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("mainPanel").classList.remove("hidden");
+      document.getElementById("userWelcome").innerText = user;
+      actualizarInventario();
+    } else {
+      document.getElementById("loginError").innerText =
+        "Usuario o contraseña incorrectos.";
+    }
+  }
+
+  function logout() {
+    document.getElementById("mainPanel").classList.add("hidden");
+    document.getElementById("loginSection").classList.remove("hidden");
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("loginError").innerText = "";
+    hideAllSections();
+  }
+
+  function showSection(id) {
+    hideAllSections();
+    document.getElementById(id).classList.remove("hidden");
+    if (id === "almacen") actualizarInventario();
+  }
+
+  function hideAllSections() {
+    document.getElementById("ventas").classList.add("hidden");
+    document.getElementById("almacen").classList.add("hidden");
+  }
+
+  // Nueva función: agregar producto al carrito
+  function agregarProducto() {
+    const nombreProducto = document.getElementById("producto").value.trim();
+    const producto = productos.find(
+      (p) => p.nombre.toLowerCase() === nombreProducto.toLowerCase()
+    );
+
+    if (!producto) return alert("Producto no encontrado.");
+    if (producto.stock <= 0) return alert("Producto sin stock.");
+
+    carrito.push(producto);
+    producto.stock--;
+
+    mostrarCarrito();
+    document.getElementById("producto").value = "";
+    document.getElementById("precio").value = "";
+    document.getElementById("sugerencias").innerHTML = "";
+
+    actualizarInventario();
+  }
+
+  function mostrarCarrito() {
+    const lista = document.getElementById("ventasList");
+    lista.innerHTML = "";
+    let total = 0;
+
+    carrito.forEach((item, i) => {
+      lista.innerHTML += `<li>${i + 1}. ${item.nombre} - $${item.precio.toFixed(2)}</li>`;
+      total += item.precio;
+    });
+
+    lista.innerHTML += `<li><strong>Total: $${total.toFixed(2)}</strong></li>`;
+  }
+
+function registrarVenta() {
+  if (carrito.length === 0) return alert("No hay productos agregados.");
+
+  const totalVenta = carrito.reduce((t, p) => t + p.precio, 0);
+  carrito.forEach((item) => {
+    historialVentas.push({ producto: item.nombre, precio: item.precio });
+  });
+
+  alert("Venta registrada correctamente. Total: $" + totalVenta.toFixed(2));
+
+  // Actualiza el total vendido del día
+  const totalSpan = document.getElementById("totalVendido");
+  const actual = parseFloat(totalSpan.textContent);
+  totalSpan.textContent = (actual + totalVenta).toFixed(2);
+
+  carrito = [];
+  document.getElementById("ventasList").innerHTML = "";
+  actualizarInventario();
+}
+
+
+  function registrarIngreso() {
+    const nombre = document.getElementById("ingresoProducto").value.trim();
+    const cantidad = parseInt(document.getElementById("cantidadIngreso").value);
+    const nuevoPrecio = parseFloat(document.getElementById("nuevoPrecio").value);
+
+    if (!nombre || isNaN(cantidad) || cantidad <= 0)
+      return alert("Cantidad inválida.");
+
+    let producto = productos.find(
+      (p) => p.nombre.toLowerCase() === nombre.toLowerCase()
+    );
+
+    if (producto) {
+      producto.stock += cantidad;
+    } else {
+      if (isNaN(nuevoPrecio) || nuevoPrecio <= 0)
+        return alert("Debes ingresar un precio válido para el producto nuevo.");
+      productos.push({ nombre, precio: nuevoPrecio, stock: cantidad });
+    }
+
+    historialAlmacen.push({ tipo: "Ingreso", producto: nombre, cantidad });
+    document.getElementById(
+      "almacenList"
+    ).innerHTML += `<li>Ingreso: ${nombre} - Cantidad: ${cantidad}</li>`;
+
+    document.getElementById("ingresoProducto").value = "";
+    document.getElementById("cantidadIngreso").value = "";
+    document.getElementById("nuevoPrecio").value = "";
+
+    actualizarInventario();
+  }
+
+  function registrarEgreso() {
+    const motivo = document.getElementById("egresoMotivo").value.trim();
+    const cantidad = parseFloat(document.getElementById("cantidadEgreso").value);
+    if (!motivo || isNaN(cantidad) || cantidad <= 0)
+      return alert("Motivo o cantidad inválida.");
+
+    historialAlmacen.push({ tipo: "Egreso", motivo, cantidad });
+    document.getElementById(
+      "almacenList"
+    ).innerHTML += `<li>Egreso: ${motivo} - $${cantidad.toFixed(2)}</li>`;
+
+    document.getElementById("egresoMotivo").value = "";
+    document.getElementById("cantidadEgreso").value = "";
+  }
+
+  function sugerirProductos(valor) {
+    const sugerenciasDiv = document.getElementById("sugerencias");
+    sugerenciasDiv.innerHTML = "";
+
+    if (valor.length === 0) return;
+
+    const coincidencias = productos.filter((p) =>
+      p.nombre.toLowerCase().startsWith(valor.toLowerCase())
+    );
+
+    coincidencias.forEach((p) => {
+      const div = document.createElement("div");
+      div.textContent = p.nombre;
+      div.style.cursor = "pointer";
+      div.onclick = () => {
+        document.getElementById("producto").value = p.nombre;
+        document.getElementById("precio").value = p.precio.toFixed(2);
+        sugerenciasDiv.innerHTML = "";
+      };
+      sugerenciasDiv.appendChild(div);
+    });
+  }
+
+  function actualizarInventario() {
+    const tbody = document.getElementById("inventarioTabla");
+    tbody.innerHTML = "";
+
+    productos.forEach((p) => {
+      const tr = document.createElement("tr");
+
+      const tdNombre = document.createElement("td");
+      tdNombre.textContent = p.nombre;
+      tr.appendChild(tdNombre);
+
+      const tdPrecio = document.createElement("td");
+      tdPrecio.textContent = `$${p.precio.toFixed(2)}`;
+      tr.appendChild(tdPrecio);
+
+      const tdStock = document.createElement("td");
+      tdStock.textContent = p.stock;
+      tr.appendChild(tdStock);
+
+      tbody.appendChild(tr);
+    });
+  }
+</script>
+
+</body>
+</html>
